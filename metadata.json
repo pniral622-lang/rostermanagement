@@ -1,0 +1,5 @@
+{
+  "name": "Roster Management System",
+  "description": "A web application to streamline employee shift management and attendance, featuring a shift swap marketplace, smart notifications, and an emergency auto-fill system.",
+  "requestFramePermissions": []
+}

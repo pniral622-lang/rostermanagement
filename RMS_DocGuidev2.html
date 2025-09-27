@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roster Management System v4 — Full Documentation</title>
+  <meta name="description" content="Comprehensive documentation for the Roster Management System v4 (React + Node.js + Express + MongoDB + TypeScript)." />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #0b1224;
+      --ink: #e2e8f0;
+      --muted: #9aa7bd;
+      --brand: #6366f1;
+      --brand-2: #8b5cf6;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --border: #1f2a44;
+      --chip: #111a33;
+    }
+    * { box-sizing: border-box }
+    html, body { margin: 0; padding: 0; height: 100% }
+    body { font-family: ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background: var(--bg); color: var(--ink); line-height: 1.6 }
+    a { color: #a5b4fc; text-decoration: none }
+    a:hover { text-decoration: underline }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    pre { background: #0b1224; border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+    code.inline { background: var(--chip); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border) }
+
+    .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh }
+    .sidebar { border-right: 1px solid var(--border); background: #0b1224; position: sticky; top: 0; height: 100vh; overflow: auto }
+    .brand { padding: 20px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px }
+    .brand .logo { width: 28px; height: 28px; display: grid; place-items: center; background: linear-gradient(90deg, var(--brand), var(--brand-2)); border-radius: 8px; font-weight: 800 }
+    .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.3px }
+    .toc { padding: 14px 8px 60px }
+    .toc h3 { margin: 14px 8px; color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase }
+    .toc a { display: block; padding: 8px 12px; border-radius: 8px; color: #cdd7ea; border: 1px solid transparent }
+    .toc a:hover { background: #0f1933; border-color: var(--border) }
+    .toc .sub { padding-left: 16px; }
+
+    .content { padding: 30px 40px; max-width: 1100px }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px }
+    .title { font-size: 28px; margin: 0; font-weight: 800 }
+    .meta { color: var(--muted); font-size: 14px }
+
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin: 14px 0 }
+    .panel h2 { margin: 6px 0 12px; font-size: 20px }
+    .panel h3 { margin: 16px 0 8px; font-size: 16px }
+    .kpis { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 10px }
+    .kpi { background: var(--chip); border: 1px solid var(--border); border-radius: 12px; padding: 12px }
+    .kpi .v { font-size: 22px; font-weight: 800 }
+    .kpi .l { color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase }
+
+    .grid-2 { display: grid; gap: 14px; grid-template-columns: 1fr 1fr }
+    .grid-3 { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr) }
+    .muted { color: var(--muted) }
+    .badge { display:inline-flex; align-items:center; gap:6px; border: 1px solid var(--border); background: var(--chip); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #cbd5e1 }
+    .badge.ok { border-color: #134e4a; background: #052e2b; color: #86efac }
+    .badge.warn { border-color: #713f12; background: #2b1804; color: #facc15 }
+    .badge.err { border-color: #7f1d1d; background: #2e0a0a; color: #fca5a5 }
+
+    .list { margin: 8px 0 8px 18px }
+    .list li { margin: 6px 0 }
+
+    .endpoint { border-left: 4px solid var(--brand); padding-left: 10px; margin: 12px 0 }
+    .endpoint .method { font-weight: 800; color: #c7d2fe; }
+    .endpoint .url { font-family: ui-monospace, monospace }
+    .pill { font-size: 11px; border: 1px solid var(--border); background: #0a1328; padding: 2px 8px; border-radius: 999px; margin-left: 6px }
+
+    .table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 12px }
+    .table th, .table td { border-bottom: 1px solid var(--border); padding: 10px 12px; text-align: left }
+    .table th { color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase }
+    .hero { padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(180deg, rgba(99,102,241,.08), transparent) }
+
+    .small { font-size: 12px; color: var(--muted) }
+    .tip { border-left: 3px solid var(--ok); padding: 10px 12px; background: #071a14; border-radius: 8px; }
+    .note { border-left: 3px solid var(--warn); padding: 10px 12px; background: #1a1507; border-radius: 8px; }
+    .danger { border-left: 3px solid var(--err); padding: 10px 12px; background: #1a0b0b; border-radius: 8px; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr }
+      .sidebar { position: relative; height: auto }
+      .content { padding: 18px }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">RS</div>
+        <h1>Roster Management System v4</h1>
+      </div>
+      <nav class="toc">
+        <h3>Guide</h3>
+        <a href="#intro">Introduction</a>
+        <a href="#stack">Technology Stack</a>
+        <a href="#structure">Project Structure</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#setup">Setup & Run</a>
+        <a href="#env">Configuration</a>
+        <a href="#frontend">Frontend</a>
+        <a href="#backend">Backend</a>
+        <div class="sub">
+          <a href="#models">Data Models</a>
+          <a href="#api">API Reference</a>
+          <a href="#notifications">Notification System</a>
+          <a href="#pdf">PDF Service</a>
+        </div>
+        <a href="#usage">How to Use It</a>
+        <a href="#faq">FAQ</a>
+        <a href="#security">Security</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#glossary">Glossary</a>
+        <a href="#license">License</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="head">
+        <h2 class="title">Full Documentation</h2>
+        <div class="meta">Last updated: <span id="updated"></span></div>
+      </div>
+
+      <section id="intro" class="panel hero">
+        <h2>Introduction</h2>
+        <p>
+          Roster Management System v4 is a production-ready full-stack web application for shift-based industries, featuring an intelligent employee-driven marketplace, multi-channel notifications, professional PDF analytics, automated attendance tracking, and admin management.
+        </p>
+        <div class="kpis">
+          <div class="kpi"><div class="v">React + TypeScript</div><div class="l">Frontend</div></div>
+          <div class="kpi"><div class="v">Express + Node.js</div><div class="l">Backend</div></div>
+          <div class="kpi"><div class="v">MongoDB + Mongoose</div><div class="l">Database</div></div>
+          <div class="kpi"><div class="v">Puppeteer</div><div class="l">PDF Engine</div></div>
+        </div>
+      </section>
+
+      <section id="stack" class="panel">
+        <h2>Technology Stack</h2>
+        <div class="grid-3">
+          <div>
+            <h3>Frontend</h3>
+            <ul class="list">
+              <li>React + TypeScript</li>
+              <li>Vite for dev/build</li>
+              <li>Tailwind CSS (CDN)</li>
+              <li>Axios for API communication</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Backend</h3>
+            <ul class="list">
+              <li>Node.js</li>
+              <li>Express.js</li>
+              <li>Mongoose</li>
+              <li>CORS, dotenv, node-cron for automation</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Services</h3>
+            <ul class="list">
+              <li>Nodemailer (simulated email)</li>
+              <li>Dummy SMS service</li>
+              <li>Puppeteer for high-quality PDFs</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="structure" class="panel">
+        <h2>Project Structure</h2>
+        <pre><code>server/
+  config/database.js (96 lines)  # MongoDB connection + seed data
+  models/                       # Mongoose schemas
+    Employee.js (40 lines)
+    Shift.js (67 lines)         # With validation & pre-save hooks
+    Notification.js             # Notification records
+    History.js                  # Attendance records
+  routes/                       # REST API endpoints
+    employees.js (107 lines)    # CRUD operations
+    shifts.js (658 lines)       # Assign/release/claim logic
+    notifications.js           # Notification management
+    pdf.js                     # PDF generation endpoints
+    history.js                 # Check-in/out & auto-fill
+  services/                     # Business logic
+    emailService.js            # Email templates & simulation
+    smsService.js              # Dummy SMS
+    notificationService.js     # Multi-channel orchestration
+    pdfService.js              # Puppeteer PDF with analytics
+  server.js (108 lines)        # Express setup + cron jobs
+
+src/                          # React frontend
+  App.tsx (2221 lines)        # Main app: state, views, business logic
+  apiService.js (296 lines)   # API abstraction layer
+  types.ts (105 lines)        # Interfaces & enums
+  constants.ts (47 lines)     # Sample data & DAYS_OF_WEEK
+  index.tsx                   # React root
+  components/
+    History.tsx (426 lines)   # Check-in/out UI
+    WeeklyRosterWithDates.tsx # Roster display & PDF export
+
+package.json                  # Dependencies & scripts
+README.md                     # Project overview
+tsconfig.json                 # TypeScript config
+vite.config.ts                # Vite setup with API proxy
+.env                          # Environment variables
+RMS_v4_Summary.md             # Codebase summary
+RMS_Documentation_v4.html     # Technical documentation
+</code></pre>
+      </section>
+
+      <section id="architecture" class="panel">
+        <h2>Architecture Overview</h2>
+        <ul class="list">
+          <li><b>Client</b>: React SPA (Vite dev server on port 3000) proxies API calls to <code class="inline">http://localhost:5000/api</code> for seamless development.</li>
+          <li><b>Server</b>: Express API (port 5000) with CORS, JSON parsing, and cron jobs for automation; connects to MongoDB via Mongoose.</li>
+          <li><b>Database</b>: MongoDB with numeric IDs, schema validation, and seeded sample data (employees, shifts, notifications) on startup.</li>
+          <li><b>Services</b>: Simulated email/SMS with logging; all notifications persisted in DB with read status; bulk emergency broadcasts.</li>
+          <li><b>PDF</b>: Puppeteer-powered generation for rosters and analytics, with metadata and print optimization.</li>
+          <li><b>Automation</b>: Daily cron for history auto-fill and shift repair (recurring consistency).</li>
+        </ul>
+      </section>
+
+      <section id="setup" class="panel">
+        <h2>Setup & Run</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Prerequisites</h3>
+            <ul class="list">
+              <li>Node.js 18+</li>
+              <li>npm 9+</li>
+              <li>MongoDB (local or Atlas; deprecated options warning normal on connect)</li>
+              <li>Chrome/Chromium for Puppeteer (PDF gen)</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Quick Start</h3>
+            <div class="tip small">Windows PowerShell: run <code class="inline">./startup.ps1</code> or <code class="inline">npm run dev</code> (concurrently + nodemon 3.1.10 for server, Vite 6.3.5 for client; expect deprecation warnings—harmless).</div>
+          </div>
+        </div>
+        <h3>Scripts</h3>
+        <pre><code>npm run dev      # Concurrent: nodemon server (5000) + Vite client (3000)
+npm run client   # Frontend only (Vite dev server on 3000)
+npm run server   # Backend only (nodemon on 5000)
+npm run build    # Production build (dist/ folder)
+npm run preview  # Preview built app (static server)
+npm start        # Production backend (no nodemon)
+</code></pre>
+      </section>
+
+      <section id="env" class="panel">
+        <h2>Configuration (.env)</h2>
+        <table class="table">
+          <thead><tr><th>Variable</th><th>Description</th><th>Default</th></tr></thead>
+          <tbody>
+            <tr><td>MONGODB_URI</td><td>MongoDB connection (local/Atlas; deprecated useNewUrlParser/useUnifiedTopology warning normal)</td><td>mongodb://localhost:27017/roster_management</td></tr>
+            <tr><td>PORT</td><td>Backend server port</td><td>5000</td></tr>
+            <tr><td>EMAIL_HOST/USER/PASS</td><td>SMTP for Nodemailer (simulated if unset)</td><td>smtp.gmail.com / your-email / app-password</td></tr>
+            <tr><td>SMS_PROVIDER/API_KEY</td><td>SMS config (dummy by default)</td><td>dummy / —</td></tr>
+            <tr><td>PDF_TEMP_DIR</td><td>Temp folder for PDF files</td><td>./temp/pdf</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="frontend" class="panel">
+        <h2>Frontend</h2>
+        <ul class="list">
+          <li><code class="inline">App.tsx</code> (2221 lines) implements:
+            <ul class="list">
+              <li>Dashboard: View assigned shifts, emergencies, notifications</li>
+              <li>Marketplace: List/release shifts (max 3), claim available ones</li>
+              <li>Weekly Roster: Navigate dates, group shifts, export PDF</li>
+              <li>History: Check-in/out, view attendance status/hours</li>
+              <li>Messages: View/read notifications (email/SMS simulation)</li>
+              <li>Settings: Update notification preferences, switch users</li>
+              <li>Admin (PIN 2123): Manage employees, all shifts, analytics</li>
+            </ul>
+          </li>
+          <li>API client: <code class="inline">src/apiService.js</code> (296 lines) with Axios-based methods for CRUD, shift ops, notifications, history, and PDF (blob support).</li>
+        </ul>
+        <div class="tip small">ID handling: backend models expose numeric <code class="inline">_id</code>; the frontend normalizes to <code class="inline">id</code> for rendering.</div>
+      </section>
+
+      <section id="backend" class="panel">
+        <h2>Backend</h2>
+        <p>Express app in <code class="inline">server/server.js</code> (108 lines) with CORS (origin: localhost:3000), JSON parsing (10MB limit), error handling, and routes under /api. Includes cron for daily history auto-fill and shift repair; on startup, seeds default data (employees/shifts/notifications) with auto-notifications.</p>
+
+        <h3 id="models">Data Models</h3>
+        <table class="table">
+          <thead><tr><th>Model</th><th>Key Fields</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Employee</td>
+              <td>_id:number, name, position, notificationPreference: 'email'|'sms'|'none', timestamps</td>
+              <td>Numeric IDs; toJSON transforms _id to id; 1:N with Shifts/Notifications/History</td>
+            </tr>
+            <tr>
+              <td>Shift</td>
+              <td>_id:number, employeeId:number|null, listedBy:number|null, day (enum), date?:Date, startTime/endTime (HH:MM), status: 'Assigned'|'Available'|'Emergency', timestamps</td>
+              <td>Pre-save validation; conflict detection support; recurring/dated logic</td>
+            </tr>
+            <tr>
+              <td>Notification</td>
+              <td>_id:number, message, type (shift_assigned/etc.), urgency ('normal'|'high'), read:boolean, recipientId, shiftId?:number, timestamps</td>
+              <td>Persisted regardless of delivery; bulk support for emergencies</td>
+            </tr>
+            <tr>
+              <td>History</td>
+              <td>_id:number, employeeId, shiftId, date, checkInTime/checkOutTime, status ('Present'|'Late'|'Absent'), hoursCalculated, timestamps</td>
+              <td>Auto-fill from assigned shifts; overnight hours handling; indexed for queries</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 id="api">API Reference (Base: <code class="inline">http://localhost:5000/api</code>)</h3>
+        <h4>Employees</h4>
+        <div class="endpoint"><span class="method">GET</span> <span class="url">/employees</span> <span class="pill">List all</span></div>
+        <div class="endpoint"><span class="method">GET</span> <span class="url">/employees/:id</span> <span class="pill">Get one</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/employees</span> — body: { _id, name, position, notificationPreference } <span class="pill">Create (admin)</span></div>
+        <div class="endpoint"><span class="method">PUT</span> <span class="url">/employees/:id</span> — body: { name?, position?, notificationPreference? } <span class="pill">Update</span></div>
+        <div class="endpoint"><span class="method">DELETE</span> <span class="url">/employees/:id</span> <span class="pill">Delete (admin)</span></div>
+
+        <h4>Shifts</h4>
+        <div class="endpoint"><span class="method">GET</span> <span class="url">/shifts?employeeId=&day=&status=&dateFrom=&dateTo=</span> <span class="pill">Filter/list</span></div>
+        <div class="endpoint"><span class="method">GET</span> <span class="url">/shifts/:id</span> <span class="pill">Get one</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/shifts</span> — body: { employeeId?, day, startTime, endTime, date? } <span class="pill">Create (admin)</span></div>
+        <div class="endpoint"><span class="method">PUT</span> <span class="url">/shifts/:id</span> — body: { day?, startTime?, endTime?, status? } <span class="pill">Update</span></div>
+        <div class="endpoint"><span class="method">DELETE</span> <span class="url">/shifts/:id</span> <span class="pill">Delete</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/shifts/:id/assign</span> — body: { employeeId } <span class="pill">Assign (checks conflicts)</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/shifts/:id/release</span> <span class="pill">Release to marketplace (max 3 rule)</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/shifts/:id/claim</span> <span class="pill">Claim available shift</span></div>
+
+        <h4>History</h4>
+        <div class="endpoint"><span class="method">GET</span> <span class="url">/history?employeeId=&date=&shiftId=</span> <span class="pill">List records</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/history/:id/checkin</span> <span class="pill">Check-in (prevents duplicates)</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/history/:id/checkout</span> <span class="pill">Check-out & calculate hours</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/history/autofill</span> — body: { fromDate, toDate } <span class="pill">Auto-create from assigned shifts</span></div>
+
+        <h4>Notifications</h4>
+        <div class="endpoint"><span class="method">GET</span> <span class="url">/notifications?recipientId=&type=&urgency=&read=&limit=</span> <span class="pill">List (paginated)</span></div>
+        <div class="endpoint"><span class="method">GET</span> <span class="url">/notifications/:id</span> <span class="pill">Get one</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/notifications</span> — body: { message, type, urgency, recipientId, shiftId? } <span class="pill">Create & send</span></div>
+        <div class="endpoint"><span class="method">PUT</span> <span class="url">/notifications/:id</span> — body: { read? } <span class="pill">Update</span></div>
+        <div class="endpoint"><span class="method">DELETE</span> <span class="url">/notifications/:id</span> <span class="pill">Delete</span></div>
+        <div class="endpoint"><span class="method">PUT</span> <span class="url">/notifications/:id/read</span> <span class="pill">Mark read</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/notifications/read-multiple</span> — body: { ids: [] } <span class="pill">Bulk read</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/notifications/test/email</span> — body: { employeeId, message? } <span class="pill">Simulate email</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/notifications/test/sms</span> — body: { employeeId, message? } <span class="pill">Simulate SMS</span></div>
+
+        <h4>PDF</h4>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/pdf/roster</span> — body: { weekStart: ISODate, options? } <span class="pill">Roster PDF (blob download)</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/pdf/roster/preview</span> — body: { weekStart } <span class="pill">Inline preview (blob)</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/pdf/analytics</span> — body: { period: { from, to } } <span class="pill">Analytics report PDF</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/pdf/custom</span> — body: { shifts: [], employees: [], options: {} } <span class="pill">Custom PDF</span></div>
+        <div class="endpoint"><span class="method">GET</span> <span class="url">/pdf/status</span> <span class="pill">Service health</span></div>
+        <div class="endpoint"><span class="method">POST</span> <span class="url">/pdf/cleanup</span> — body: { maxAge: hours } <span class="pill">Clean temp files</span></div>
+
+        <h3>Request Samples</h3>
+        <pre><code>// Create employee (admin)
+fetch('http://localhost:5000/api/employees', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ _id: 101, name: 'Jane Doe', position: 'Nurse', notificationPreference: 'email' })
+}).then(r => r.json()).then(console.log);
+
+// Assign shift (checks max 3 & conflicts)
+fetch('http://localhost:5000/api/shifts/3/assign', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ employeeId: 101 })
+}).then(r => r.json()).then(console.log);
+
+// Release to marketplace
+fetch('http://localhost:5000/api/shifts/3/release', { method: 'POST' })
+.then(r => r.json()).then(console.log);
+
+// Generate roster PDF (blob)
+fetch('http://localhost:5000/api/pdf/roster', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ weekStart: '2025-09-23T00:00:00Z' })
+}).then(r => r.blob()).then(blob => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'roster-v4.pdf'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+// Check-in for history
+fetch('http://localhost:5000/api/history/1/checkin', { method: 'POST' })
+.then(r => r.json()).then(console.log);
+</code></pre>
+      </section>
+
+      <section id="notifications" class="panel">
+        <h2>Notification System</h2>
+        <ul class="list">
+          <li>Preference-based: <span class="badge">email</span> (Nodemailer simulated—logs full HTML templates like "Shift Assigned" with details), <span class="badge">sms</span> (dummy logs), or none.</li>
+          <li>Events: shift assigned/released/claimed/emergency (bulk broadcast), onboarding, history; urgency: normal/high.</li>
+          <li>Professional HTML templates (e.g., Subject: "Shift Assigned - Sunday (09:00-17:00)", Body with details/steps); on seeding, auto-sends for defaults.</li>
+          <li>DB persistence with read status; test via /api/notifications/test/email {employeeId, message}—logs to console.</li>
+        </ul>
+        <div class="small muted">Files: <code class="inline">server/services/emailService.js</code> (299 lines), <code class="inline">server/services/smsService.js</code> (168 lines), <code class="inline">server/services/notificationService.js</code> (240 lines).</div>
+      </section>
+
+      <section id="pdf" class="panel">
+        <h2>PDF Generation</h2>
+        <ul class="list">
+          <li>Puppeteer (headless Chrome) for 300 DPI PDFs: rosters with dates, analytics (coverage %, workload charts).</li>
+          <li>Features: multi-page, headers/footers, metadata, responsive design, auto page breaks.</li>
+          <li>Endpoints: /roster (weekly), /analytics (period), /custom; preview/download modes.</li>
+          <li>Optimization: browser pooling, temp file cleanup, error handling.</li>
+        </ul>
+        <div class="small muted">File: <code class="inline">server/services/pdfService.js</code> (1006 lines) — temp in <code class="inline">./temp/pdf</code>; requires Chrome.</div>
+      </section>
+
+      <section id="security" class="panel">
+        <h2>Security</h2>
+        <ul class="list">
+          <li>CORS enabled for frontend dev; adjust in production.</li>
+          <li>Environment variables via <code class="inline">.env</code>; do not hardcode credentials.</li>
+          <li>Mongoose schema validation for basic input integrity.</li>
+          <li>Centralized error handling and 404 fallback.</li>
+        </ul>
+        <div class="note small">Add authentication (e.g., JWT) and authorization for multi-tenant/production deployments.</div>
+      </section>
+
+      <section id="usage" class="panel">
+        <h2>How to Use It</h2>
+        <p>This section provides a step-by-step guide to using RMS-v4 features. Access the app at <code class="inline">http://localhost:3000</code> after running <code class="inline">npm run dev</code> (frontend on 3000, backend on 5000; watch console for seeding logs/auto-notifications).</p>
+
+        <h3>1. Initial Setup & Login</h3>
+        <ul class="list">
+          <li><strong>Start the App:</strong> Run <code class="inline">npm run dev</code>; uses concurrently—frontend (Vite 6.3.5) on :3000, backend (nodemon 3.1.10) on :5000. Expect deprecation warnings (MongoDB options/util._extend—harmless); console shows service init, DB connect, default seeding (employees/shifts/notifications with auto-emails).</li>
+          <li><strong>Select User:</strong> Choose an employee from the dropdown (e.g., Employee 1: John Doe, Nurse). No login required for demo.</li>
+          <li><strong>Admin Access:</strong> Enter PIN <code class="inline">2123</code> in settings to unlock admin mode (full shift/employee management).</li>
+          <li><strong>Preferences:</strong> In Settings, set notification channel (email/SMS/none); defaults to email.</li>
+        </ul>
+
+        <h3>2. Dashboard & My Shifts</h3>
+        <ul class="list">
+          <li><strong>View Assigned Shifts:</strong> Dashboard shows your shifts by day/time; color-coded by status (Assigned: blue, Emergency: red).</li>
+          <li><strong>Emergency Board:</strong> See urgent shifts (within 24 hours); claim directly if available.</li>
+          <li><strong>Notifications:</strong> Top banner for unread alerts; click Messages to view full list (filter by type/urgency).</li>
+        </ul>
+
+        <h3>3. Shift Marketplace</h3>
+        <ul class="list">
+          <li><strong>Browse Available:</strong> Marketplace tab lists Available/Emergency shifts; filter by day/status.</li>
+          <li><strong>Release a Shift:</strong> From My Shifts, click "Release" on assigned shift; auto-checks max 3 listings rule and conflicts.</li>
+            <ul class="list">
+              <li>If >24 hours away: Becomes Available (notify others).</li>
+              <li>If <24 hours: Becomes Emergency (broadcast to all).</li>
+            </ul>
+          <li><strong>Claim a Shift:</strong> Click "Claim" on available shift; system checks conflicts (including overnight) and your listings (no double-dipping).</li>
+          <li><strong>Rules Reminder:</strong> Max 3 listings; cannot claim if you have unclaimed releases; conflicts prevent overlaps.</li>
+        </ul>
+
+        <h3>4. Weekly Roster</h3>
+        <ul class="list">
+          <li><strong>Navigate:</strong> Use arrows to view weeks (Monday start); shows all shifts grouped by day/employee.</li>
+          <li><strong>View Details:</strong> Click shift for time/status; supports recurring (weekday) and dated shifts.</li>
+          <li><strong>Export PDF:</strong> Click "Generate PDF" for roster report (includes coverage stats); or "Analytics" for workload charts.</li>
+            <ul class="list">
+              <li>Options: A4/Letter, download/preview; high-quality with headers/footers.</li>
+            </ul>
+        </ul>
+
+        <h3>5. History & Attendance</h3>
+        <ul class="list">
+          <li><strong>View Records:</strong> History tab shows past/future entries; filter by date/employee/status.</li>
+          <li><strong>Check-In/Out:</strong> For today's assigned shift, click "Check In" (prevents duplicates); "Check Out" calculates hours (overnight support).</li>
+          <li><strong>Status:</strong> Auto: Present (on-time), Late (>15 min), Absent (no check-in), Early (out before end).</li>
+          <li><strong>Auto-Fill:</strong> Admin can run bulk auto-create for assigned shifts (via API or cron).</li>
+        </ul>
+
+        <h3>6. Admin Features (PIN 2123)</h3>
+        <ul class="list">
+          <li><strong>Manage Employees:</strong> Add/edit/delete users; send onboarding emails.</li>
+          <li><strong>Full Shifts:</strong> View/edit all shifts, regardless of assignment; create recurring templates.</li>
+          <li><strong>Analytics:</strong> Generate PDF reports for coverage/workload; view all history.</li>
+          <li><strong>System:</strong> Test notifications, cleanup PDF temps, repair data inconsistencies.</li>
+        </ul>
+
+        <h3>7. Notifications & Messages</h3>
+        <ul class="list">
+          <li><strong>Receive:</strong> Alerts for assignments/releases/emergencies; simulated delivery (check console/logs).</li>
+          <li><strong>View:</strong> Messages tab lists all; mark read; filter unread/high urgency.</li>
+          <li><strong>Test:</strong> Admin can send test email/SMS to any employee.</li>
+        </ul>
+
+        <h3>8. Settings & Logout</h3>
+        <ul class="list">
+          <li><strong>Update Profile:</strong> Change notification preference; switch users.</li>
+          <li><strong>Admin Toggle:</strong> Enter/exit admin mode with PIN.</li>
+          <li><strong>Logout:</strong> Switch to another employee profile.</li>
+        </ul>
+
+        <div class="tip">
+          <strong>Best Practices:</strong> Always check conflicts before claiming; use admin for bulk ops; monitor notifications for emergencies; export PDFs weekly for records.
+        </div>
+      </section>
+
+      <section id="faq" class="panel">
+        <h2>FAQ</h2>
+        <ul class="list">
+          <li><strong>Q: How do I start the development server?</strong><br>A: Run <code class="inline">npm run dev</code> in the root; uses concurrently + nodemon 3.1.10—frontend (Vite 6.3.5) at http://localhost:3000, backend at :5000. Ignore deprecation warnings (MongoDB driver options, util._extend from deps).</li>
+          <li><strong>Q: What if MongoDB connection fails?</strong><br>A: Ensure mongod running (or Atlas); verify .env MONGODB_URI (default: mongodb://localhost:27017/roster_management). On success: "MongoDB Connected: localhost" log; seeding follows. Deprecated useNewUrlParser/useUnifiedTopology warnings normal (driver v4+—remove if desired).</li>
+          <li><strong>Q: Why are emails/SMS not sending?</strong><br>A: Simulated in dev: "Email service running in simulation mode—all emails logged but not sent"; console shows simulated email logs with full template (e.g., From: noreply@rosterms.com, Subject: "Shift Assigned - Sunday (09:00-17:00)", Body: details/next steps). SMS: "SMS Service initialized (Dummy Provider)". Configure real for prod.</li>
+          <li><strong>Q: PDF generation errors?</strong><br>A: Ensure Chrome/Chromium installed (Puppeteer requires); check PDF_TEMP_DIR (./temp/pdf) permissions; test service with GET /api/pdf/status. For large reports, increase Node memory (--max-old-space-size=4096).</li>
+          <li><strong>Q: How to handle shift conflicts?</strong><br>A: System auto-checks on assign/claim; overnight shifts (e.g., 22:00-06:00) use wrap-around logic. View conflicts in console or admin logs.</li>
+          <li><strong>Q: What's the max shifts I can list?</strong><br>A: 3 active listings per employee; enforced server-side to prevent abuse. Cannot claim if you have unclaimed releases.</li>
+          <li><strong>Q: How does emergency work?</strong><br>A: Shifts released <24 hours from now auto-upgrade to Emergency; broadcasts to all via preferred channel.</li>
+          <li><strong>Q: Admin PIN?</strong><br>A: 2123; unlocks full management. For production, implement JWT/role-based auth.</li>
+          <li><strong>Q: History auto-fill?</strong><br>A: Daily cron ('0 0 * * *') auto-creates from assigned shifts; logs on run. Manual: POST /api/history/autofill {fromDate, toDate} (admin). Startup seeds sample via database.js (after "Default data initialization completed").</li>
+          <li><strong>Q: Timezones/Date issues?</strong><br>A: App uses UTC; roster weeks start Monday. Test with different dates; overnight hours adjust for 24h wrap.</li>
+          <li><strong>Q: How to add real SMS?</strong><br>A: Replace smsService.js with Twilio/AWS SNS; set SMS_PROVIDER=twilio, API_KEY=your_key. Update notificationService routing.</li>
+          <li><strong>Q: Production deployment?</strong><br>A: Build frontend (npm run build), serve static from backend or CDN; deploy backend to Heroku/VPS with PM2; use MongoDB Atlas; add HTTPS/JWT.</li>
+          <li><strong>Q: Customize PDF?</strong><br>A: Edit pdfService.js templates; add options like theme/DPI in API body. Supports custom data via /pdf/custom.</li>
+          <li><strong>Q: Data seed/reset?</strong><br>A: On first connect: "Initializing default employees/shifts/notifications..." then "Default data initialization completed."; auto-sends notifications (e.g., shift assigned). Reset: Drop DB/restart server; sample: 10 employees, recurring shifts, notifications with templates.</li>
+          <li><strong>Q: Performance slow?</strong><br>A: Index DB fields (e.g., shift day/status); limit PDF concurrency; use Redis for caching in prod.</li>
+        </ul>
+        <div class="note">
+          <strong>Still Stuck?</strong> Check server logs, README.md, or RMS_v4_Summary.md for code details. For bugs, verify versions match package.json.
+        </div>
+      </section>
+
+      <section id="troubleshooting" class="panel">
+        <h2>Troubleshooting</h2>
+        <ul class="list">
+          <li><b>MongoDB connection failed</b>: Verify mongod running (logs: "MongoDB Connected: localhost"); check .env MONGODB_URI; test with mongosh. Deprecated useNewUrlParser/useUnifiedTopology warnings normal (driver v4+—no effect).</li>
+          <li><b>Ports 3000/5000 in use</b>: netstat -ano | findstr :3000 (Windows) to PID/kill; update in package.json (scripts) or vite.config.ts/server.js.</li>
+          <li><b>PDF fails (Puppeteer error)</b>: Run npm i puppeteer; ensure Chrome executable in PATH; set PDFService headless:false for debug; verify temp dir writable.</li>
+          <li><b>Notifications not showing/sending</b>: Simulated—console shows simulated email logs with full template (From: noreply@rosterms.com ... Body: Dear [Name], Great news! ...); query /api/notifications; test POST /api/notifications/test/email {employeeId:1, message:"Test"} (logs template).</li>
+          <li><b>Shift claim rejected</b>: Review response for errors (conflicts, max 3 listings, unclaimed releases); test overnight logic with sample shifts.</li>
+          <li><b>TypeScript errors</b>: tsc --noEmit to check; verify tsconfig.json (ES2022 target, React JSX); update deps if needed.</li>
+          <li><b>Cron not running/auto-fill missing</b>: Confirm node-cron in deps; check server.js schedule; manual test POST /api/history/autofill.</li>
+          <li><b>Build/Vite issues</b>: rm -rf node_modules/.vite; npm ci; check vite.config.ts proxy to /api (localhost:5000).</li>
+          <li><b>Deprecation warnings on startup</b>: "(node:...) [DEP0060] util._extend deprecated—use Object.assign()" (from deps, update package.json); MongoDB: "useNewUrlParser/useUnifiedTopology deprecated" (driver v4+, remove from database.js—no effect).</li>
+          <li><b>Default data not seeding</b>: Logs: "Initializing default employees... shifts... notifications... completed."; auto-sends (e.g., "📧 Shift assigned... [SIMULATED EMAIL] Subject: Shift Assigned..."). If missing: Drop DB (use mongosh), restart—triggers seed + notifications.</li>
+        </ul>
+        <div class="danger small">Production: Add winston logging, helmet for security, rate-limiting; monitor with PM2/New Relic/DataDog.</div>
+      </section>
+
+      <section id="glossary" class="panel">
+        <h2>Glossary</h2>
+        <ul class="list">
+          <li><b>Shift Marketplace</b>: Employee-driven pool for releasing/claiming Available shifts (max 3 listings rule).</li>
+          <li><b>Emergency Shift</b>: Auto-upgraded if <24 hours away; broadcasts to all employees.</li>
+          <li><b>Assigned</b>: Bound to employee; can be released to marketplace.</li>
+          <li><b>Available</b>: Released for claiming; no conflicts with claimer.</li>
+          <li><b>Recurring Shift</b>: Weekday template; dated overrides for specifics.</li>
+          <li><b>History Record</b>: Attendance entry with check-in/out, status, calculated hours.</li>
+        </ul>
+      </section>
+
+      <section id="license" class="panel">
+        <h2>License</h2>
+        <p>MIT License. See <code class="inline">README.md</code> for full terms and attribution.</p>
+      </section>
+
+      <div class="small muted" style="margin-top: 24px;">© Roster Management System v4 • React • Node.js • Express • MongoDB • TypeScript • Puppeteer</div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('updated').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  </script>
+</body>
+</html>

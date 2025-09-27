@@ -1,0 +1,64 @@
+Project Description: Roster Management System
+The Roster Management System is a simple web-based application designed to streamline employee shift management and attendance. The system focuses on ease of use, transparency, and efficiency, while keeping the implementation lightweight.
+Key Features
+1. Shift Swap (Internal Marketplace)
+
+? Employees can list unwanted shifts on a shared marketplace.
+
+? Other employees can browse available shifts and accept swaps directly.
+
+? Reduces administrative workload while increasing flexibility and transparency in managing rosters.
+
+2. Smart Notifications with Priority Approval
+
+? Notifications are categorized by urgency.
+
+? Critical alerts (e.g., last-minute shift changes) are sent via SMS (dummy SMS setup acceptable).
+
+? Routine updates (e.g., shift confirmations, weekly rosters) are sent via email.
+
+? Weekly rosters can also be exported as PDFs.
+
+? Employees can choose their preferred notification channel.
+
+3. Emergency Auto-Fill
+
+? Last-minute vacant shifts are broadcasted to all available employees.
+
+? Employees can accept the shift on a first-come, first-served basis.
+
+? Ensures continuity of operations with minimal delay.
+
+Scope and Simplicity
+? The project will be implemented as a web application only.
+
+? No separate mobile app is required.
+
+? SMS notifications will be implemented in dummy form, while email and PDF exports will function fully.
+
+? The system prioritizes simplicity, usability, and practical shift management features without unnecessary complexity.
+
+Tech Stack: 
+Frontend
+? React (for building the web interface)
+
+? Tailwind CSS (for styling the UI quickly)
+
+Backend
+? Node.js (runtime environment)
+
+? Express.js (backend web framework for API routes)
+
+Database
+? MongoDB (local database)
+
+? Mongoose (ODM for schema definitions and queries)
+
+Utilities
+? Nodemailer (for sending email notifications — dummy/real)
+
+? Console Logging 
+
+? Puppeteer (to generate weekly roster PDFs)
+
+
