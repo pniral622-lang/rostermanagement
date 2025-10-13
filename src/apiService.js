@@ -3,10 +3,70 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 class APIService {
     constructor() {
         this.baseURL = API_BASE_URL;
+        this.accessToken = null;
+        this.refreshToken = null;
+    }
+
+    // Token management
+    setTokens(accessToken, refreshToken) {
+        this.accessToken = accessToken;
+        this.refreshToken = refreshToken;
+        
+        // Store tokens in localStorage for persistence
+        if (accessToken) localStorage.setItem('accessToken', accessToken);
+        if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+    }
+
+    getTokens() {
+        if (!this.accessToken) {
+            this.accessToken = localStorage.getItem('accessToken');
+            this.refreshToken = localStorage.getItem('refreshToken');
+        }
+        return { accessToken: this.accessToken, refreshToken: this.refreshToken };
+    }
+
+    clearTokens() {
+        this.accessToken = null;
+        this.refreshToken = null;
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+    }
+
+    // Refresh access token
+    async refreshAccessToken() {
+        const { refreshToken } = this.getTokens();
+        
+        if (!refreshToken) {
+            throw new Error('No refresh token available');
+        }
+
+        try {
+            const response = await fetch(`${this.baseURL}/auth/refresh`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ refreshToken }),
+            });
+
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Token refresh failed');
+            }
+
+            this.setTokens(data.accessToken, data.refreshToken);
+            return data.accessToken;
+        } catch (error) {
+            this.clearTokens();
+            throw error;
+        }
     }
 
     async request(endpoint, options = {}) {
         const url = `${this.baseURL}${endpoint}`;
+        const { accessToken } = this.getTokens();
+        
         const config = {
             headers: {
                 'Content-Type': 'application/json',
@@ -15,12 +75,17 @@ class APIService {
             ...options,
         };
 
+        // Add authorization header if access token is available
+        if (accessToken) {
+            config.headers.Authorization = `Bearer ${accessToken}`;
+        }
+
         if (config.body && typeof config.body === 'object') {
             config.body = JSON.stringify(config.body);
         }
 
         try {
-            const response = await fetch(url, config);
+            let response = await fetch(url, config);
             
             // Handle non-JSON responses (like PDF downloads)
             if (options.responseType === 'blob') {
@@ -31,6 +96,36 @@ class APIService {
             }
 
             const data = await response.json();
+            
+            // Handle 401 Unauthorized - try to refresh token and retry once
+            if (response.status === 401 && !endpoint.includes('/auth/')) {
+                try {
+                    await this.refreshAccessToken();
+                    
+                    // Retry the request with new token
+                    const { accessToken: newToken } = this.getTokens();
+                    config.headers.Authorization = `Bearer ${newToken}`;
+                    
+                    response = await fetch(url, config);
+                    
+                    if (options.responseType === 'blob') {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.blob();
+                    }
+                    
+                    const retryData = await response.json();
+                    if (!response.ok) {
+                        throw new Error(retryData.error || `HTTP error! status: ${response.status}`);
+                    }
+                    return retryData;
+                } catch (refreshError) {
+                    // Token refresh failed, clear tokens and propagate error
+                    this.clearTokens();
+                    throw new Error('Session expired. Please log in again.');
+                }
+            }
             
             if (!response.ok) {
                 throw new Error(data.error || `HTTP error! status: ${response.status}`);
@@ -280,6 +375,57 @@ class APIService {
             ? `/history/employee/${employeeId}/summary?${queryString}`
             : `/history/employee/${employeeId}/summary`;
         return this.request(endpoint);
+    }
+
+    // Authentication API methods
+    async login(email, password) {
+        const data = await this.request('/auth/login', {
+            method: 'POST',
+            body: { email, password },
+        });
+        
+        this.setTokens(data.accessToken, data.refreshToken);
+        return data;
+    }
+
+    async logout() {
+        try {
+            await this.request('/auth/logout', {
+                method: 'POST',
+            });
+        } catch (error) {
+            console.error('Logout error:', error);
+        } finally {
+            this.clearTokens();
+        }
+    }
+
+    async refreshToken() {
+        return this.refreshAccessToken();
+    }
+
+    async getCurrentUser() {
+        return this.request('/auth/me');
+    }
+
+    async updateProfile(profileData) {
+        return this.request('/auth/me', {
+            method: 'PUT',
+            body: profileData,
+        });
+    }
+
+    async changePassword(currentPassword, newPassword) {
+        return this.request('/auth/change-password', {
+            method: 'PUT',
+            body: { currentPassword, newPassword },
+        });
+    }
+
+    async verifyToken() {
+        return this.request('/auth/verify-token', {
+            method: 'POST',
+        });
     }
 
     // Health check

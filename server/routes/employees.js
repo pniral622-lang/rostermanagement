@@ -31,7 +31,7 @@ router.get('/:id', async (req, res) => {
 // POST /api/employees - Create new employee
 router.post('/', async (req, res) => {
     try {
-        const { _id, name, position, notificationPreference } = req.body;
+        const { _id, name, position, notificationPreference, email, password } = req.body;
         
         // Validation
         if (!_id || !name || !position || !notificationPreference) {
@@ -48,11 +48,18 @@ router.post('/', async (req, res) => {
             return res.status(400).json({ error: 'Employee with this ID already exists' });
         }
 
+        const normalizedEmail = (email || `employee${_id}@company.com`).toLowerCase().trim();
+        const normalizedPassword = (password && password.trim().length >= 6)
+            ? password.trim()
+            : `pass@${_id}`;
+
         const employee = new Employee({
             _id,
             name,
             position,
-            notificationPreference
+            notificationPreference,
+            email: normalizedEmail,
+            password: normalizedPassword
         });
 
         await employee.save();

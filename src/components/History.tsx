@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Employee, Shift, ShiftStatus, EmployeeReference, History, HistoryStatus, HistorySummary } from '../types';
 import apiService from '../apiService';
 
@@ -21,19 +21,14 @@ interface CheckInOutButtonProps {
 }
 
 const CheckInOutButton: React.FC<CheckInOutButtonProps> = ({ currentHistory }) => {
-  const isCompleted = !!currentHistory && (
-    !!currentHistory.checkOutTime ||
-    currentHistory.status === HistoryStatus.ON_TIME ||
-    (currentHistory.hoursWorked || 0) > 0
-  );
-  if (isCompleted && currentHistory) {
+  if (currentHistory && currentHistory.checkOutTime) {
     return (
       <div className="text-center">
         <CheckCircleIcon className="w-8 h-8 text-green-500 mx-auto mb-2" />
         <span className="text-sm text-green-600">Completed</span>
         <p className="text-xs text-gray-500">
-          {new Date(currentHistory.checkInTime).toLocaleTimeString()}
-          {currentHistory.checkOutTime ? ` - ${new Date(currentHistory.checkOutTime).toLocaleTimeString()}` : ''}
+          {new Date(currentHistory.checkInTime).toLocaleTimeString()} -{' '}
+          {new Date(currentHistory.checkOutTime).toLocaleTimeString()}
         </p>
       </div>
     );
@@ -130,28 +125,6 @@ const formatDate = (date: Date): string => {
   });
 };
 
-// Parse a date-only string in either 'YYYY-MM-DD' or 'DD-MM-YYYY' into a local Date at 00:00
-const parseDateOnly = (value: string): Date => {
-  if (!value) return new Date(NaN);
-  const parts = value.split('-');
-  let y = 0, m = 0, d = 0;
-  if (parts[0].length === 4) {
-    // YYYY-MM-DD
-    y = parseInt(parts[0], 10);
-    m = parseInt(parts[1], 10) - 1;
-    d = parseInt(parts[2], 10);
-  } else {
-    // DD-MM-YYYY
-    d = parseInt(parts[0], 10);
-    m = parseInt(parts[1], 10) - 1;
-    y = parseInt(parts[2], 10);
-  }
-  const dt = new Date();
-  dt.setFullYear(y, m, d);
-  dt.setHours(0, 0, 0, 0);
-  return dt;
-};
-
 const HistoryManager: React.FC<HistoryManagerProps> = ({
   employees,
   shifts,
@@ -164,35 +137,41 @@ const HistoryManager: React.FC<HistoryManagerProps> = ({
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [activeTab, setActiveTab] = useState<'tracking' | 'completed'>('tracking');
 
-  // Filter completed shifts based on actual history records (auto-filled after shift end)
+  // Filter completed shifts (past and assigned to current user)
   /**
    * Normalize employee reference to ID
    */
   const getEmployeeId = (ref: EmployeeReference) =>
     typeof ref === 'object' && ref ? ref.id : ref;
 
-  const completedHistory = useMemo(() => {
-    const sel = parseDateOnly(selectedDate);
-    const next = new Date(sel); next.setDate(next.getDate() + 1);
-    return historyRecords.filter(h => {
-      const d = new Date(h.date);
-      const inSelected = d >= sel && d < next;
-      const hasHours = (h.hoursWorked || 0) > 0;
-      const finished = h.status === HistoryStatus.ON_TIME || hasHours || !!h.checkOutTime;
-      return inSelected && finished;
-    });
-  }, [historyRecords, selectedDate]);
+  const completedShifts = shifts.filter(shift => {
+    // Early exit for unassigned shifts or if employee ID mismatches
+    if (shift.employeeId === null || getEmployeeId(shift.employeeId) !== currentUser.id) return false;
+    
+    // Always normalize date before comparison
+    const shiftDate = shift.date ? new Date(shift.date) : null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Set shift date to beginning of day for comparison
+    if (shiftDate) {
+      shiftDate.setHours(0, 0, 0, 0);
+    }
+
+    return (
+      shift.status === ShiftStatus.ASSIGNED &&
+      shiftDate && shiftDate < today
+    );
+  });
 
   const loadHistory = useCallback(async () => {
     try {
       setLoading(true);
       // Auto-fill records before fetching to avoid manual check-ins
-      const isoDate = parseDateOnly(selectedDate).toISOString().slice(0, 10);
-      await apiService.autoFillHistory({ date: isoDate, employeeId: currentUser.id });
+      await apiService.autoFillHistory({ date: selectedDate, employeeId: currentUser.id });
       const records = await apiService.getHistory({
-        date: isoDate,
-        employeeId: currentUser.id,
-        detail: true
+        date: selectedDate,
+        employeeId: currentUser.id
       });
       setHistoryRecords(records);
     } catch (err) {
@@ -321,37 +300,7 @@ const HistoryManager: React.FC<HistoryManagerProps> = ({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {userShifts.map(shift => {
-                // Try to match by numeric shift ID
-                let history = historyRecords.find(a => {
-                  const anyA: any = a as any;
-                  const sid = (anyA.shiftId && typeof anyA.shiftId === 'object') ? (anyA.shiftId.id || anyA.shiftId._id) : anyA.shiftId;
-                  return Number(sid) === Number(shift.id);
-                });
-
-                // Fallback: match by selected date and time window if ID match not found
-                if (!history) {
-                  const sel = new Date(selectedDate); sel.setHours(0,0,0,0);
-                  const next = new Date(sel); next.setDate(next.getDate() + 1);
-                  const [sh, sm] = (shift.startTime || '00:00').split(':').map(Number);
-                  const [eh, em] = (shift.endTime || '00:00').split(':').map(Number);
-
-                  history = historyRecords.find(h => {
-                    const hd = new Date(h.date);
-                    if (!(hd >= sel && hd < next)) return false;
-                    // Prefer populated shift times if present
-                    const anyH: any = h as any;
-                    const pop = anyH.shiftId && typeof anyH.shiftId === 'object' ? anyH.shiftId : null;
-                    const startLabel = pop?.startTime || new Date(h.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-                    const endLabel = pop?.endTime || (h.checkOutTime ? new Date(h.checkOutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : '');
-                    const [hsh, hsm] = String(startLabel).split(':').map(Number);
-                    const [heh, hem] = endLabel ? String(endLabel).split(':').map(Number) : [undefined, undefined];
-                    const startMatches = (hsh === sh) && (hsm === sm);
-                    // End may be next day; accept if missing or matches
-                    const endMatches = !endLabel || ((heh === eh) && (hem === em));
-                    return startMatches && endMatches;
-                  }) || undefined;
-                }
-
+                const history = historyRecords.find(a => a.shiftId === shift.id);
                 const shiftEmployee = extractEmployee(shift.employeeId) || currentUser;
                 
                 return (
@@ -387,14 +336,10 @@ const HistoryManager: React.FC<HistoryManagerProps> = ({
 
             // Completed shifts (for selected date) for the current user
             const completedToday = userShifts.filter(s => {
-              const h = historyRecords.find(a => {
-                const anyA: any = a as any;
-                const sid = (anyA.shiftId && typeof anyA.shiftId === 'object') ? (anyA.shiftId.id || anyA.shiftId._id) : anyA.shiftId;
-                return Number(sid) === Number(s.id);
-              });
+              const h = historyRecords.find(a => a.shiftId === s.id);
               if (!h) return false;
               const hasHours = (h.hoursWorked || 0) > 0;
-              return h.status === HistoryStatus.ON_TIME || hasHours || !!h.checkOutTime;
+              return h.status === HistoryStatus.ON_TIME || hasHours;
             });
 
             // Shifts this user listed on marketplace or as emergency on selected date
@@ -475,38 +420,34 @@ const HistoryManager: React.FC<HistoryManagerProps> = ({
             Completed Shifts
           </h2>
           
-          {completedHistory.length === 0 ? (
-            <p className="text-slate-500">No completed shifts found. If you're viewing today, records appear after the shift ends.</p>
+          {completedShifts.length === 0 ? (
+            <p className="text-slate-500">No completed shifts found.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {completedHistory.map(h => {
-                const anyH: any = h as any;
-                const populatedShift = (anyH.shiftId && typeof anyH.shiftId === 'object') ? anyH.shiftId : undefined;
-                const fallbackShift = !populatedShift ? shifts.find(s => s.id === (h.shiftId as number)) : undefined;
-                const start = new Date(h.checkInTime);
-                const end = h.checkOutTime ? new Date(h.checkOutTime) : null;
-                const dayLabel = start.toLocaleDateString('en-US', { weekday: 'long' });
-                const startLabel = populatedShift?.startTime || fallbackShift?.startTime || start.toLocaleTimeString();
-                const endLabel = populatedShift?.endTime || fallbackShift?.endTime || (end ? end.toLocaleTimeString() : '');
-                const d = start;
+              {completedShifts.map(shift => {
+                const shiftDate = shift.date ? new Date(shift.date) : null;
                 return (
-                  <div key={h.id} className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-4" aria-label={`Shift details for ${dayLabel}`}>
+                  <div key={shift.id} className="bg-white dark:bg-slate-800 rounded-lg shadow-md p-4" aria-label={`Shift details for ${shift.day}`}>
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-semibold text-slate-700 dark:text-slate-300">
-                        {dayLabel}
-                        <time dateTime={d.toISOString()} className="ml-2">
-                          ({formatDate(d)})
-                        </time>
+                        {shift.day}
+                        {shiftDate && (
+                          <time dateTime={shiftDate.toISOString()} className="ml-2">
+                            ({formatDate(shiftDate)})
+                          </time>
+                        )}
                       </span>
-                      <time className="text-sm text-slate-500" dateTime={d.toISOString()}>
-                        {formatDate(d)}
-                      </time>
+                      {shiftDate && (
+                        <time className="text-sm text-slate-500" dateTime={shiftDate.toISOString()}>
+                          {formatDate(shiftDate)}
+                        </time>
+                      )}
                     </div>
                     <span className="mt-4 text-xs inline-block text-blue-500 font-medium">
-                      Status: {h.status === HistoryStatus.ON_TIME ? 'Completed' : h.status}
+                      Status: Past Completed
                     </span>
                     <p className="text-lg font-bold text-slate-800 dark:text-slate-100">
-                      {startLabel} {endLabel ? `- ${endLabel}` : ''}
+                      {shift.startTime} - {shift.endTime}
                     </p>
                     <div className="mt-2">
                       <span className="inline-block px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs font-semibold rounded-full" aria-label="Completion status">

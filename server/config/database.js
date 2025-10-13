@@ -31,13 +31,65 @@ const initializeDefaultData = async () => {
         if (employeeCount === 0) {
             console.log('Initializing default employees...');
             const defaultEmployees = [
-                { _id: 1, name: 'Alice Johnson', position: 'Senior Nurse', notificationPreference: 'email' },
-                { _id: 2, name: 'Bob Williams', position: 'Junior Nurse', notificationPreference: 'sms' },
-                { _id: 3, name: 'Charlie Brown', position: 'Ward Clerk', notificationPreference: 'email' },
-                { _id: 4, name: 'Diana Prince', position: 'Senior Nurse', notificationPreference: 'sms' },
-                { _id: 5, name: 'Ethan Hunt', position: 'Junior Nurse', notificationPreference: 'email' },
+                { 
+                    _id: 1, 
+                    name: 'Alice Johnson', 
+                    position: 'Senior Nurse', 
+                    email: 'alice@company.com',
+                    password: 'password123',
+                    role: 'user',
+                    notificationPreference: 'email' 
+                },
+                { 
+                    _id: 2, 
+                    name: 'Bob Williams', 
+                    position: 'Junior Nurse', 
+                    email: 'bob@company.com',
+                    password: 'password123',
+                    role: 'user',
+                    notificationPreference: 'sms' 
+                },
+                { 
+                    _id: 3, 
+                    name: 'Charlie Brown', 
+                    position: 'Ward Clerk', 
+                    email: 'charlie@company.com',
+                    password: 'password123',
+                    role: 'user',
+                    notificationPreference: 'email' 
+                },
+                { 
+                    _id: 4, 
+                    name: 'Diana Prince', 
+                    position: 'Senior Nurse', 
+                    email: 'diana@company.com',
+                    password: 'password123',
+                    role: 'user',
+                    notificationPreference: 'sms' 
+                },
+                { 
+                    _id: 5, 
+                    name: 'Ethan Hunt', 
+                    position: 'Junior Nurse', 
+                    email: 'ethan@company.com',
+                    password: 'password123',
+                    role: 'user',
+                    notificationPreference: 'email' 
+                },
+                // Admin user
+                { 
+                    _id: 6, 
+                    name: 'Admin User', 
+                    position: 'System Administrator', 
+                    email: 'admin@company.com',
+                    password: 'admin123',
+                    role: 'admin',
+                    notificationPreference: 'email' 
+                }
             ];
+            
             await Employee.insertMany(defaultEmployees);
+            console.log('Created default users including 1 admin user (admin@company.com / admin123)');
         }
 
         // Check if shifts exist

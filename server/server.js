@@ -7,6 +7,7 @@ import shiftRoutes from './routes/shifts.js';
 import notificationRoutes from './routes/notifications.js';
 import pdfRoutes from './routes/pdf.js';
 import historyRoutes from './routes/history.js';
+import authRoutes from './routes/auth.js';
 import { autoFillHistoryForDate } from './routes/history.js';
 import cron from 'node-cron';
 import Shift from './models/Shift.js';
@@ -30,6 +31,7 @@ app.use('/api/shifts', shiftRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/pdf', pdfRoutes);
 app.use('/api/history', historyRoutes);
+app.use('/api/auth', authRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -76,26 +78,6 @@ app.listen(PORT, () => {
             }
         } catch (e) {
             console.error('[repair] Failed to repair recurring base shifts:', e.message);
-        }
-    })();
-    // Additional normalization: convert base recurring Emergency shifts (unassigned, no listedBy) to Available
-    (async () => {
-        try {
-            const seededEmergencies = await Shift.find({
-                date: null,
-                status: 'Emergency',
-                listedBy: null,
-                employeeId: null
-            });
-            if (seededEmergencies.length > 0) {
-                console.log(`[repair] Normalizing ${seededEmergencies.length} base recurring Emergency shift(s) to Available`);
-                for (const s of seededEmergencies) {
-                    s.status = 'Available';
-                    await s.save();
-                }
-            }
-        } catch (e) {
-            console.error('[repair] Failed to normalize seeded emergency base shifts:', e.message);
         }
     })();
     // Schedule auto-fill of history records hourly for today's date

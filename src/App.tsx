@@ -4,6 +4,8 @@ import { DAYS_OF_WEEK } from './constants';
 import apiService from './apiService';
 import History from './components/History';
 import WeeklyRosterWithDates from './components/WeeklyRosterWithDates';
+import LandingPage from './components/LandingPage';
+import LoginModal from './components/LoginModal';
 
 // --- Icon Components ---
 const CalendarIcon = ({ className }: { className?: string }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>;
@@ -16,6 +18,12 @@ const UserIcon = ({ className }: { className?: string }) => <svg className={clas
 const UserPlusIcon = ({ className }: { className?: string }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.5 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>;
 const EmailIcon = ({ className }: { className?: string }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>;
 const SmsIcon = ({ className }: { className?: string }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>;
+const LogoutIcon = ({ className }: { className?: string }) => (
+  <svg className={className} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 9V5.25A2.25 2.25 0 0013.5 3H6.75A2.25 2.25 0 004.5 5.25v13.5A2.25 2.25 0 006.75 21h6.75a2.25 2.25 0 002.25-2.25V15" />
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 12H9m0 0l3 3m-3-3l3-3" />
+  </svg>
+);
 
 // --- Roster Logo Component ---
 const RosterLogo = ({ className }: { className?: string }) => (
@@ -142,7 +150,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ notifications, curr
 
     return (
         <div className="relative">
-            <button onClick={() => setIsOpen(!isOpen)} className="relative text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+            <button onClick={() => setIsOpen(!isOpen)} className="relative text-amber-500 hover:text-amber-600 dark:text-amber-400 dark:hover:text-amber-300">
                 <BellIcon className="w-6 h-6" />
                 {unreadUserNotifications.length > 0 && (
                     <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">{unreadUserNotifications.length}</span>
@@ -206,27 +214,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ notifications, curr
 };
 
 
-interface UserSwitcherProps {
-  employees: Employee[];
-  currentUserId: number;
-  setCurrentUserId: (id: number) => void;
-}
-const UserSwitcher: React.FC<UserSwitcherProps> = ({ employees, currentUserId, setCurrentUserId }) => {
-  return (
-    <div className="flex items-center space-x-2">
-        <UserIcon className="w-10 h-10 text-slate-400" />
-        <select
-            value={currentUserId}
-            onChange={(e) => setCurrentUserId(parseInt(e.target.value))}
-            className="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md p-2 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500"
-        >
-            {employees.map(e => (
-                <option key={e.id} value={e.id}>{e.name}</option>
-            ))}
-        </select>
-    </div>
-  );
-};
+ 
 
 interface ShiftCardProps {
   shift: Shift;
@@ -562,92 +550,255 @@ const WeeklyRoster = ({ shifts, onExportPDF, extractEmployee }: { shifts: Shift[
     );
 };
 
-const Settings = ({ currentUser, onPreferenceChange, onResetData, isAdmin }: { currentUser: Employee, onPreferenceChange: (pref: NotificationType) => void, onResetData: () => void, isAdmin: boolean }) => {
-    // Reference to the createTestNotification function (we'll pass it as a prop or use context in a real app)
-    // For now, we'll add a temporary debug button
-    
-    return (
-        <div>
-            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-6">Settings</h2>
-            
-            {/* Notification Preferences */}
-            {isAdmin ? (
-              <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 max-w-md mb-6">
-                <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-2">Notification Preferences (Admin View)</h3>
-                <p className="text-sm text-slate-500 mb-4">Notification preferences are managed per employee. This section is hidden in admin mode as it's a user-specific setting.</p>
-                <div className="text-sm text-slate-600 dark:text-slate-400">
-                  <p>To manage notification preferences, exit admin mode and select the desired employee.</p>
-                </div>
-              </div>
-            ) : (
-              <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 max-w-md mb-6">
-                  <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-2">Notification Preferences</h3>
-                  <p className="text-sm text-slate-500 mb-4">Choose your preferred channel for routine notifications. Critical alerts are always sent via SMS.</p>
-                  <div className="flex space-x-4">
-                      <label className="flex items-center space-x-2 cursor-pointer">
-                          <input
-                              type="radio"
-                              name="notification"
-                              value={NotificationType.EMAIL}
-                              checked={currentUser.notificationPreference === NotificationType.EMAIL}
-                              onChange={() => onPreferenceChange(NotificationType.EMAIL)}
-                              className="form-radio h-4 w-4 text-indigo-600"
-                          />
-                          <span className="text-slate-700 dark:text-slate-300">Email</span>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer">
-                          <input
-                              type="radio"
-                              name="notification"
-                              value={NotificationType.SMS}
-                              checked={currentUser.notificationPreference === NotificationType.SMS}
-                              onChange={() => onPreferenceChange(NotificationType.SMS)}
-                              className="form-radio h-4 w-4 text-indigo-600"
-                          />
-                          <span className="text-slate-700 dark:text-slate-300">SMS (Dummy)</span>
-                      </label>
-                  </div>
-              </div>
-            )}
+const Settings = ({
+  currentUser,
+  onPreferenceChange,
+  onResetData,
+  isAdmin,
+  onChangePassword
+}: {
+  currentUser: Employee,
+  onPreferenceChange: (pref: NotificationType) => void,
+  onResetData: () => void,
+  isAdmin: boolean,
+  onChangePassword?: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; message: string }> | { success: boolean; message: string }
+}) => {
+  const [currentPasswordInput, setCurrentPasswordInput] = useState('');
+  const [newPasswordInput, setNewPasswordInput] = useState('');
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
+  const [passwordStatus, setPasswordStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-            {/* Data Management */}
-            {isAdmin && (
-            <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 max-w-md">
-                <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-2">Data Management</h3>
-                <p className="text-sm text-slate-500 mb-4">Manage your application data and reset to defaults if needed.</p>
-                <div className="space-y-3">
-                    <div className="text-sm text-slate-600 dark:text-slate-400">
-                        <p className="mb-2">📊 <strong>Data Persistence:</strong> Your data is automatically saved to browser storage.</p>
-                        <p className="mb-2">💾 <strong>Backup:</strong> All users, shifts, and notifications are preserved between sessions.</p>
-                        <p>🔄 <strong>Reset:</strong> Use the button below to restore original sample data.</p>
-                    </div>
-                    <button 
-                        onClick={onResetData}
-                        className="w-full px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors text-sm font-medium"
-                    >
-                        🗑️ Reset All Data to Defaults
-                    </button>
-                    <p className="text-xs text-slate-500 italic">
-                        ⚠️ This will permanently delete all added users, custom shifts, and notifications.
-                    </p>
-                </div>
+  const resetPasswordForm = () => {
+    setCurrentPasswordInput('');
+    setNewPasswordInput('');
+    setConfirmPasswordInput('');
+    setShowCurrentPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+  };
+
+  const handlePasswordSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!onChangePassword) {
+      setPasswordStatus({ type: 'error', message: 'Password updates are unavailable at this time.' });
+      return;
+    }
+
+    const trimmedNew = newPasswordInput.trim();
+    if (trimmedNew.length < 6) {
+      setPasswordStatus({ type: 'error', message: 'New password must be at least 6 characters long.' });
+      return;
+    }
+
+    if (trimmedNew !== confirmPasswordInput.trim()) {
+      setPasswordStatus({ type: 'error', message: 'New password and confirmation do not match.' });
+      return;
+    }
+
+    const result = await Promise.resolve(onChangePassword(currentPasswordInput, newPasswordInput));
+    setPasswordStatus({ type: result.success ? 'success' : 'error', message: result.message });
+    if (result.success) {
+      resetPasswordForm();
+    }
+  };
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-6">Settings</h2>
+
+      {!isAdmin && (
+        <div className="space-y-6 max-w-2xl">
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6">
+            <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-2">Notification Preferences</h3>
+            <p className="text-sm text-slate-500 mb-4">Choose your preferred channel for routine notifications. Critical alerts are always sent via SMS.</p>
+            <div className="flex space-x-4">
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="notification"
+                  value={NotificationType.EMAIL}
+                  checked={currentUser.notificationPreference === NotificationType.EMAIL}
+                  onChange={() => onPreferenceChange(NotificationType.EMAIL)}
+                  className="form-radio h-4 w-4 text-indigo-600"
+                />
+                <span className="text-slate-700 dark:text-slate-300">Email</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="notification"
+                  value={NotificationType.SMS}
+                  checked={currentUser.notificationPreference === NotificationType.SMS}
+                  onChange={() => onPreferenceChange(NotificationType.SMS)}
+                  className="form-radio h-4 w-4 text-indigo-600"
+                />
+                <span className="text-slate-700 dark:text-slate-300">SMS</span>
+              </label>
             </div>
-            )}
+          </div>
+
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6">
+            <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-3">Account Information</h3>
+            <div className="text-sm text-slate-600 dark:text-slate-300 space-y-1">
+              <p><span className="font-semibold">Name:</span> {currentUser.name}</p>
+              <p><span className="font-semibold">Employee ID:</span> {currentUser.id}</p>
+              <p><span className="font-semibold">Role:</span> {currentUser.position}</p>
+              {currentUser.email && <p><span className="font-semibold">Email:</span> {currentUser.email}</p>}
+              <p><span className="font-semibold">Notification Preference:</span> {currentUser.notificationPreference.toUpperCase()}</p>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6">
+            <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-3">Change Password</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">Tip: Default passwords follow the format <code>pass@EmployeeID</code>.</p>
+            <form className="space-y-4" onSubmit={handlePasswordSubmit}>
+              <div>
+                <label htmlFor="settings-current-password" className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Current Password</label>
+                <div className="relative">
+                  <input
+                    id="settings-current-password"
+                    type={showCurrentPassword ? 'text' : 'password'}
+                    value={currentPasswordInput}
+                    onChange={(e) => setCurrentPasswordInput(e.target.value)}
+                    className="w-full px-3 py-2 pr-16 text-sm bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    placeholder="Enter current password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(prev => !prev)}
+                    className="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-indigo-100"
+                  >
+                    {showCurrentPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="settings-new-password" className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">New Password</label>
+                <div className="relative">
+                  <input
+                    id="settings-new-password"
+                    type={showNewPassword ? 'text' : 'password'}
+                    value={newPasswordInput}
+                    onChange={(e) => setNewPasswordInput(e.target.value)}
+                    className="w-full px-3 py-2 pr-16 text-sm bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    placeholder="Enter new password"
+                    required
+                    minLength={6}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(prev => !prev)}
+                    className="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-indigo-100"
+                  >
+                    {showNewPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="settings-confirm-password" className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Confirm Password</label>
+                <div className="relative">
+                  <input
+                    id="settings-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={confirmPasswordInput}
+                    onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                    className="w-full px-3 py-2 pr-16 text-sm bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    placeholder="Re-enter new password"
+                    required
+                    minLength={6}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(prev => !prev)}
+                    className="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300 dark:hover:text-indigo-100"
+                  >
+                    {showConfirmPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
+              {passwordStatus && (
+                <p className={`text-xs ${passwordStatus.type === 'success' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                  {passwordStatus.message}
+                </p>
+              )}
+              <div className="flex items-center justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={resetPasswordForm}
+                  className="px-3 py-1.5 text-sm rounded-md border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                >
+                  Clear
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 text-sm rounded-md bg-indigo-600 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  Update Password
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-    );
+      )}
+
+      {isAdmin && (
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 max-w-md">
+          <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200 mb-2">Data Management</h3>
+          <p className="text-sm text-slate-500 mb-4">Manage your application data and reset to defaults if needed.</p>
+          <div className="space-y-3">
+            <div className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="mb-2"><strong>Data Persistence:</strong> Your data is automatically saved to browser storage.</p>
+              <p className="mb-2"><strong>Backup:</strong> All users, shifts, and notifications are preserved between sessions.</p>
+              <p><strong>Reset:</strong> Use the button below to restore original sample data.</p>
+            </div>
+            <button
+              onClick={onResetData}
+              className="w-full px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors text-sm font-medium"
+            >
+              Reset All Data to Defaults
+            </button>
+            <p className="text-xs text-slate-500 italic">
+              This will permanently delete all added users, custom shifts, and notifications.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
 
-const AddUser = ({ onAddUser }: { onAddUser: (name: string, position: string, preference: NotificationType) => void }) => {
+const AddUser = ({ onAddUser }: { onAddUser: (employeeId: number, name: string, position: string, password: string, preference: NotificationType) => void }) => {
+    const [employeeId, setEmployeeId] = useState<string>('');
     const [name, setName] = useState('');
     const [position, setPosition] = useState('');
+    const [password, setPassword] = useState('');
     const [preference, setPreference] = useState<NotificationType>(NotificationType.EMAIL);
+
+    // Auto-generate default password based on Employee ID: pass@[employeeID]
+    useEffect(() => {
+        const id = (employeeId || '').trim();
+        if (id) {
+            if (!password || password.startsWith('pass@')) {
+                setPassword(`pass@${id}`);
+            }
+        }
+    }, [employeeId]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        const idNum = Number(employeeId);
+        if (!employeeId.trim() || Number.isNaN(idNum)) return;
         if (name.trim() && position.trim()) {
-            onAddUser(name.trim(), position.trim(), preference);
+            const finalPassword = (password && password.trim()) ? password.trim() : `pass@${idNum}`;
+            onAddUser(idNum, name.trim(), position.trim(), finalPassword, preference);
+            setEmployeeId('');
             setName('');
             setPosition('');
+            setPassword('');
             setPreference(NotificationType.EMAIL);
         }
     };
@@ -659,13 +810,25 @@ const AddUser = ({ onAddUser }: { onAddUser: (name: string, position: string, pr
                 <form onSubmit={handleSubmit}>
                     <div className="space-y-4">
                         <div>
+                            <label htmlFor="employeeId" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Employee ID</label>
+                            <input
+                                type="number"
+                                id="employeeId"
+                                value={employeeId}
+                                onChange={(e) => setEmployeeId(e.target.value)}
+                                className="mt-1 block w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-sm shadow-sm placeholder-slate-400 text-slate-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                                required
+                                min={1}
+                            />
+                        </div>
+                        <div>
                             <label htmlFor="name" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Full Name</label>
                             <input
                                 type="text"
                                 id="name"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                className="mt-1 block w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-sm shadow-sm placeholder-slate-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-1 block w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-sm shadow-sm placeholder-slate-400 text-slate-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                                 required
                             />
                         </div>
@@ -676,8 +839,20 @@ const AddUser = ({ onAddUser }: { onAddUser: (name: string, position: string, pr
                                 id="position"
                                 value={position}
                                 onChange={(e) => setPosition(e.target.value)}
-                                className="mt-1 block w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-sm shadow-sm placeholder-slate-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                                className="mt-1 block w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-sm shadow-sm placeholder-slate-400 text-slate-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                                 required
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
+                            <input
+                                type="password"
+                                id="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="mt-1 block w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-sm shadow-sm placeholder-slate-400 text-slate-900 dark:text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                                required
+                                minLength={6}
                             />
                         </div>
                         <div>
@@ -689,7 +864,7 @@ const AddUser = ({ onAddUser }: { onAddUser: (name: string, position: string, pr
                                 </label>
                                 <label className="flex items-center space-x-2 cursor-pointer">
                                     <input type="radio" name="preference" value={NotificationType.SMS} checked={preference === NotificationType.SMS} onChange={() => setPreference(NotificationType.SMS)} className="form-radio h-4 w-4 text-indigo-600" />
-                                    <span className="text-slate-700 dark:text-slate-300">SMS (Dummy)</span>
+                                    <span className="text-slate-700 dark:text-slate-300">SMS</span>
                                 </label>
                             </div>
                         </div>
@@ -1027,14 +1202,13 @@ const AdminLoginModal: React.FC<{ isOpen: boolean, onClose: () => void, onLogin:
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (pin === '2123') {
-            onLogin(pin);
-            setPin('');
-            setError('');
-            onClose();
-        } else {
-            setError('Invalid PIN code');
+        if (!pin.trim()) {
+            setError('PIN code is required');
+            return;
         }
+        onLogin(pin.trim());
+        setPin('');
+        setError('');
     };
 
     if (!isOpen) return null;
@@ -1487,13 +1661,20 @@ const VIEW_TITLES: Record<View, string> = {
     admin: 'Admin Panel',
     history: 'History'
 };
+  // Authentication State
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [isAdminLogin, setIsAdminLogin] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
   // State management using API calls instead of localStorage
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [currentUserId, setCurrentUserId] = useState<number>(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [dataLoading, setDataLoading] = useState(false);
+  const [dataError, setDataError] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   
@@ -1503,11 +1684,197 @@ const VIEW_TITLES: Record<View, string> = {
   const [activeView, setActiveView] = useState<View>('dashboard');
   const rosterRef = useRef<HTMLDivElement>(null);
 
+  const [passwords, setPasswords] = useState<Record<number, string>>({});
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const stored = localStorage.getItem('userPasswords');
+      if (!stored) return;
+      const parsed = JSON.parse(stored);
+      if (!parsed || typeof parsed !== 'object') return;
+      const normalized: Record<number, string> = {};
+      Object.entries(parsed as Record<string, unknown>).forEach(([key, value]) => {
+        const numericKey = Number(key);
+        if (!Number.isNaN(numericKey) && typeof value === 'string') {
+          normalized[numericKey] = value;
+        }
+      });
+      if (Object.keys(normalized).length > 0) {
+        setPasswords(normalized);
+      }
+    } catch (err) {
+      console.warn('Failed to load stored passwords', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem('userPasswords', JSON.stringify(passwords));
+    } catch (err) {
+      console.warn('Failed to persist passwords', err);
+    }
+  }, [passwords]);
+
+  useEffect(() => {
+    const handleNavigateSettings = () => {
+      setActiveView('settings');
+    };
+
+    window.addEventListener('navigate-settings', handleNavigateSettings);
+    return () => window.removeEventListener('navigate-settings', handleNavigateSettings);
+  }, []);
+
+  const getPasswordForEmployee = useCallback((id: number | string) => {
+    const numericId = typeof id === 'number' ? id : Number(id);
+    if (Number.isNaN(numericId)) {
+      return `pass@${id}`;
+    }
+    return passwords[numericId] ?? `pass@${numericId}`;
+  }, [passwords]);
+
+  const setPasswordForEmployee = useCallback((id: number, newPassword: string) => {
+    setPasswords(prev => ({ ...prev, [id]: newPassword }));
+  }, []);
+
+  // Check authentication status on app load
+  useEffect(() => {
+    const checkAuthStatus = async () => {
+      try {
+        const { accessToken } = apiService.getTokens();
+        
+        if (accessToken) {
+          // For now, since PIN auth is standalone, if token exists consider authenticated
+          // In a real system, you'd verify the token with server
+          const mockAdminUser = {
+            _id: 999,
+            id: 999,
+            name: 'Administrator',
+            position: 'System Administrator',
+            role: 'admin',
+            email: 'admin@company.com',
+            notificationPreference: 'email',
+            isActive: true,
+            lastLogin: null
+          };
+          setEmployees(prev => prev.some(e => e.id === 999) ? prev : [...prev, mockAdminUser as any]);
+          setCurrentUserId(999);
+          setIsAdmin(true);
+          setIsAuthenticated(true);
+        }
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        apiService.clearTokens();
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkAuthStatus();
+  }, []);
+
+  // Login handler (User: Employee ID + Password, Admin: PIN)
+  const handleLogin = async (employeeId: string, password: string, isAadmin: boolean, pin?: string) => {
+    try {
+      setLoginError(null);
+      
+      // For admin login, validate PIN
+      if (isAadmin) {
+        if (pin !== '2123') {
+          setLoginError('Invalid admin PIN.');
+          return;
+        }
+        
+        // For admin login, directly authenticate with PIN (no email/password needed)
+        const adminUser = {
+          _id: 999,
+          id: 999,
+          name: 'Administrator',
+          position: 'System Administrator',
+          email: 'admin@company.com',
+          role: 'admin',
+          notificationPreference: 'email',
+          isActive: true,
+          lastLogin: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        
+        setEmployees(prev => prev.some(e => e.id === 999) ? prev : [...prev, adminUser as any]);
+        setCurrentUserId(999);
+        setIsAdmin(true);
+        setIsAuthenticated(true);
+        setActiveView('admin');
+        setShowLoginModal(false);
+        return;
+      }
+      
+      // User login - validate employee ID and password (basic client-side)
+      const numId = Number(employeeId);
+      const parsedId = Number.isNaN(numId) ? employeeId : numId;
+      const match = employees.find(e => e.id === parsedId);
+      if (!match) {
+        setLoginError('Invalid Employee ID');
+        return;
+      }
+      if (!password || password.trim().length === 0) {
+        setLoginError('Password is required');
+        return;
+      }
+      const expectedPassword = getPasswordForEmployee(match.id);
+      if (password.trim() !== expectedPassword) {
+        setLoginError('Invalid password');
+        return;
+      }
+
+      // Consider authenticated for demo; set current user
+      setCurrentUserId(match.id as number);
+      setIsAdmin(false);
+      setIsAuthenticated(true);
+      setShowLoginModal(false);
+      
+    } catch (error: any) {
+      if (!isAadmin && error.message && error.message.includes('Invalid credentials')) {
+        setLoginError('Invalid credentials. Please try again.');
+      } else if (!isAadmin) {
+        setLoginError(error.message || 'Login failed');
+      }
+    }
+  };
+
+  // Logout handler
+  const handleLogout = async () => {
+    try {
+      // await apiService.logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      setIsAuthenticated(false);
+      // Keep existing data for demo purposes
+      setIsAdmin(false);
+      setLoginError(null);
+    }
+  };
+
+  // Show login modals
+  const showUserLogin = () => {
+    setIsAdminLogin(false);
+    setLoginError(null);
+    setShowLoginModal(true);
+  };
+
+  const handleShowAdminLogin = () => {
+    setIsAdminLogin(true);
+    setLoginError(null);
+    setShowLoginModal(true);
+  };
+
   // Load initial data from API
   const loadData = useCallback(async () => {
     try {
-      setLoading(true);
-      setError(null);
+      setDataLoading(true);
+      setDataError(null);
       
       console.log('DEBUG - loadData: Loading data for user ID:', currentUserId);
       
@@ -1546,6 +1913,16 @@ const VIEW_TITLES: Record<View, string> = {
       setEmployees(normalizedEmployees);
       setShifts(normalizedShifts);
       setNotifications(normalizedNotifications);
+      setPasswords(prev => {
+        const updated = { ...prev };
+        normalizedEmployees.forEach((emp: any) => {
+          const numericId = typeof emp.id === 'number' ? emp.id : Number(emp.id);
+          if (!Number.isNaN(numericId) && updated[numericId] === undefined) {
+            updated[numericId] = `pass@${numericId}`;
+          }
+        });
+        return updated;
+      });
       
       // Set current user to first employee if not set or if current user doesn't exist
       if (normalizedEmployees.length > 0) {
@@ -1558,9 +1935,9 @@ const VIEW_TITLES: Record<View, string> = {
       }
     } catch (err) {
       console.error('Error loading data:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load data');
+      setDataError(err instanceof Error ? err.message : 'Failed to load data');
     } finally {
-      setLoading(false);
+      setDataLoading(false);
     }
   }, [currentUserId]); // currentUserId is a dependency because loadData depends on it for filtering notifications.
 
@@ -1817,17 +2194,21 @@ const VIEW_TITLES: Record<View, string> = {
     }
   };
 
-  const handleAddUser = async (name: string, position: string, preference: NotificationType) => {
+  const handleAddUser = async (employeeId: number, name: string, position: string, password: string, preference: NotificationType) => {
     try {
       const newUser = {
-        _id: Date.now(),
+        _id: employeeId,
+        id: employeeId,
         name,
         position,
+        email: `employee${employeeId}@company.com`,
+        password,
         notificationPreference: preference === NotificationType.EMAIL ? 'email' : 'sms',
       };
       
-      const createdEmployee = await apiService.createEmployee(newUser);
+      const createdEmployee = await apiService.createEmployee(newUser as any);
       setEmployees(prev => [...prev, createdEmployee]);
+      setPasswordForEmployee(employeeId, password);
       
       // Send comprehensive onboarding email to the new user
       const onboardingEmail = {
@@ -1857,6 +2238,32 @@ const VIEW_TITLES: Record<View, string> = {
       alert('Failed to add user. Please try again.');
     }
   };
+
+  const handlePasswordChange = useCallback(async (currentPasswordInput: string, newPasswordInput: string) => {
+    if (!currentUser) {
+      return { success: false, message: 'No user is currently selected.' };
+    }
+
+    const trimmedCurrent = currentPasswordInput.trim();
+    const trimmedNew = newPasswordInput.trim();
+
+    if (trimmedNew.length < 6) {
+      return { success: false, message: 'New password must be at least 6 characters long.' };
+    }
+
+    const storedPassword = getPasswordForEmployee(currentUser.id);
+    if (storedPassword !== trimmedCurrent) {
+      return { success: false, message: 'Current password is incorrect.' };
+    }
+
+    const numericId = typeof currentUser.id === 'number' ? currentUser.id : Number(currentUser.id);
+    if (Number.isNaN(numericId)) {
+      return { success: false, message: 'Unable to update password for this account.' };
+    }
+
+    setPasswords(prev => ({ ...prev, [numericId]: trimmedNew }));
+    return { success: true, message: 'Password updated successfully.' };
+  }, [currentUser, getPasswordForEmployee]);
 
   const handleDeleteEmployee = async (id: number) => {
     try {
@@ -1932,33 +2339,75 @@ const VIEW_TITLES: Record<View, string> = {
 
 
 // --- User Switcher Component ---
-interface UserSwitcherProps {
-  employees: Employee[];
-  currentUserId: number;
-  setCurrentUserId: (id: number) => void;
+interface UserAccountMenuProps {
+  currentUser: Employee;
+  onChangePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; message: string }> | { success: boolean; message: string };
 }
 
-const UserSwitcher: React.FC<UserSwitcherProps> = ({ employees, currentUserId, setCurrentUserId }) => {
-  const currentUser = employees.find(e => e.id === currentUserId);
-  
+const UserAccountMenu: React.FC<UserAccountMenuProps> = ({ currentUser, onChangePassword }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen]);
+
+  const resetForm = () => {
+    setStatus(null);
+  };
+
   return (
-    <div className="relative">
-      <select
-        value={currentUserId}
-        onChange={(e) => setCurrentUserId(parseInt(e.target.value))}
-        className="appearance-none bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 py-2 px-4 pr-8 rounded leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(prev => !prev)}
+        className="flex items-center justify-between w-48 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 py-2 px-4 rounded leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+        aria-haspopup="true"
+        aria-expanded={isOpen}
       >
-        {employees.map(employee => (
-          <option key={employee.id} value={employee.id}>
-            {employee.name} ({employee.position})
-          </option>
-        ))}
-      </select>
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-700 dark:text-slate-200">
-        <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-          <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+        <span className="text-sm font-semibold text-slate-700 dark:text-slate-100 truncate">{currentUser.name}</span>
+        <svg className={`h-4 w-4 flex-shrink-0 transform transition-transform ${isOpen ? 'rotate-180' : 'rotate-0'}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+          <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" fill="currentColor" />
         </svg>
-      </div>
+      </button>
+      {isOpen && (
+        <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-800 rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 z-30">
+          <div className="p-4 border-b border-slate-200 dark:border-slate-700">
+            <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">Account Details</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Review your profile information and update your password.</p>
+            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+              <p><span className="font-semibold">Employee ID:</span> {currentUser.id}</p>
+              <p><span className="font-semibold">Role:</span> {currentUser.position}</p>
+              {currentUser.email && <p><span className="font-semibold">Email:</span> {currentUser.email}</p>}
+              <p><span className="font-semibold">Notification:</span> {currentUser.notificationPreference.toUpperCase()}</p>
+            </div>
+          </div>
+          <div className="p-4 space-y-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400">To update your notification preferences or change your password, visit the account settings section.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                setStatus(null);
+                window.dispatchEvent(new CustomEvent('navigate-settings'));
+              }}
+              className="w-full px-4 py-2 text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 dark:text-indigo-300 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 rounded-md transition-colors"
+            >
+              Go to Account Settings
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -1976,7 +2425,7 @@ const NavItem = ({ icon, label, viewName }: { icon: React.ReactElement; label: s
     </button>
   );
   
-  if (loading) {
+  if (dataLoading) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-slate-100 dark:bg-slate-900">
         <div className="text-center">
@@ -1987,13 +2436,13 @@ const NavItem = ({ icon, label, viewName }: { icon: React.ReactElement; label: s
     );
   }
 
-  if (error) {
+  if (dataError) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-slate-100 dark:bg-slate-900">
         <div className="text-center max-w-md">
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
             <h2 className="text-lg font-semibold text-red-800 dark:text-red-200 mb-2">Connection Error</h2>
-            <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
+            <p className="text-red-600 dark:text-red-400 mb-4">{dataError}</p>
             <button 
               onClick={loadData}
               className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors"
@@ -2083,7 +2532,7 @@ const NavItem = ({ icon, label, viewName }: { icon: React.ReactElement; label: s
           </div>
         );
       case 'roster': return <div ref={rosterRef}><WeeklyRosterWithDates shifts={shifts} onExportPDF={handleExportPDF} extractEmployee={extractEmployee} /></div>;
-      case 'settings': return <Settings currentUser={currentUser} onPreferenceChange={handlePreferenceChange} onResetData={handleResetData} isAdmin={isAdmin} />;
+      case 'settings': return <Settings currentUser={currentUser} onPreferenceChange={handlePreferenceChange} onResetData={handleResetData} isAdmin={isAdmin} onChangePassword={handlePasswordChange} />;
       case 'addUser':
         if (!isAdmin) {
           return (
@@ -2128,6 +2577,25 @@ const NavItem = ({ icon, label, viewName }: { icon: React.ReactElement; label: s
     }
   };
 
+  // Show landing page (unauthenticated) as a full-page view, separate from dashboard layout
+  if (!isAuthenticated) {
+    return (
+      <>
+        <LandingPage 
+          onUserLogin={showUserLogin}
+          onAdminLogin={handleShowAdminLogin}
+        />
+        <LoginModal
+          isOpen={showLoginModal}
+          onClose={() => setShowLoginModal(false)}
+          onLogin={handleLogin}
+          isAdmin={isAdminLogin}
+          error={loginError || undefined}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="flex h-screen bg-slate-100 dark:bg-slate-900 font-sans">
       {/* Sidebar */}
@@ -2157,15 +2625,16 @@ const NavItem = ({ icon, label, viewName }: { icon: React.ReactElement; label: s
               </div>
             )}
 
+            {isAdmin && (
+              <div className="pt-4 pb-2">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-4 mb-2">User Management</p>
+                <NavItem icon={<UserPlusIcon/>} label="Add User" viewName="addUser" />
+                <NavItem icon={<SettingsIcon/>} label="Manage Users" viewName="admin" />
+              </div>
+            )}
             <div className="pt-4 pb-2">
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-4 mb-2">Settings</p>
               <NavItem icon={<SettingsIcon/>} label="Settings" viewName="settings" />
-            </div>
-            <div className="pt-2">
-              {isAdmin && <NavItem icon={<UserPlusIcon/>} label="Add User" viewName="addUser" />}
-              {isAdmin && (
-                <NavItem icon={<SettingsIcon/>} label="Manage Users" viewName="admin" />
-              )}
             </div>
         </nav>
       </aside>
@@ -2175,32 +2644,33 @@ const NavItem = ({ icon, label, viewName }: { icon: React.ReactElement; label: s
         <header className="flex items-center justify-between p-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
           <h2 className="text-xl font-semibold text-slate-700 dark:text-slate-200 capitalize">{VIEW_TITLES[activeView]}</h2>
           <div className="flex items-center space-x-4">
-              {!isAdmin ? (
+              {isAdmin && (
                 <button
-                  onClick={() => setShowAdminLogin(true)}
-                  className="px-3 py-1 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 transition-colors"
+                  onClick={handleLogout}
+                  className="flex items-center space-x-2 px-4 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  aria-label="Logout"
                 >
-                  Admin Login
+                  <span className="text-sm">Logout</span>
+                  <LogoutIcon className="w-5 h-5" />
                 </button>
-              ) : (
-                <div className="flex items-center space-x-4">
-                  <span className="px-3 py-1 bg-green-600 text-white text-sm rounded-md">Admin Mode</span>
-                  <button
-                    onClick={() => setIsAdmin(false)}
-                    className="px-3 py-1 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition-colors"
-                  >
-                    Logout
-                  </button>
-                </div>
               )}
-              {!isAdmin && <UserSwitcher employees={employees} currentUserId={currentUserId} setCurrentUserId={setCurrentUserId} />}
-              {isAdmin && <span className="text-sm text-gray-500">Admin Mode Active</span>}
-              <NotificationBell notifications={notifications} currentUser={currentUser} onMarkAsRead={handleMarkNotificationsAsRead} />
+              {!isAdmin && <UserAccountMenu currentUser={currentUser} onChangePassword={handlePasswordChange} />}
+              {!isAdmin && (
+                <NotificationBell notifications={notifications} currentUser={currentUser} onMarkAsRead={handleMarkNotificationsAsRead} />
+              )}
+              {!isAdmin && (
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center space-x-2 px-4 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-md text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  aria-label="Logout"
+                >
+                  <span className="text-sm">Logout</span>
+                  <LogoutIcon className="w-5 h-5" />
+                </button>
+              )}
           </div>
         </header>
-        <div className="flex-1 p-6 overflow-y-auto">
-          {renderView()}
-        </div>
+        <div className="flex-1 p-6 overflow-y-auto">{renderView()}</div>
       </main>
       
       {/* Admin Login Modal */}
@@ -2209,9 +2679,27 @@ const NavItem = ({ icon, label, viewName }: { icon: React.ReactElement; label: s
         onClose={() => setShowAdminLogin(false)}
         onLogin={(pin) => {
           if (pin === '2123') {
+            const adminUser = {
+              _id: 999,
+              id: 999,
+              name: 'Administrator',
+              position: 'System Administrator',
+              email: 'admin@company.com',
+              role: 'admin',
+              notificationPreference: 'email',
+              isActive: true,
+              lastLogin: new Date().toISOString(),
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            } as any;
+            setEmployees(prev => prev.some(e => e.id === 999) ? prev : [...prev, adminUser as any]);
+            setCurrentUserId(999);
+            setIsAuthenticated(true);
             setIsAdmin(true);
             setActiveView('admin');
             setShowAdminLogin(false);
+          } else {
+            // handled inside modal, no additional action
           }
         }}
       />
